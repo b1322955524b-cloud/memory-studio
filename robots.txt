@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://b1322955524b-cloud.github.io/memory-studio/sitemap.xml

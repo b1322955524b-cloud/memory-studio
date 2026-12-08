@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>记忆工作室 · MEMORY STUDIO</title>
+<meta name="description" content="记忆工作室 —— 一支独立游戏团队。我们把那些快要被忘记的瞬间，做成一款款可以亲手触碰的游戏。">
+<style>
+/* ============ 基础 ============ */
+:root{
+  --bg:#08090b;
+  --bg-2:#0d0f12;
+  --line:rgba(255,255,255,.08);
+  --line-2:rgba(255,255,255,.14);
+  --text:#ece9e4;
+  --muted:#847f78;
+  --accent:#e3a857;
+  --accent-soft:rgba(227,168,87,.12);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.2;}
+p{margin:0;}
+a{color:inherit;}
+::selection{background:var(--accent);color:#0b0b0d;}
+
+.container{
+  width:min(1120px, 100% - 48px);
+  margin-inline:auto;
+  position:relative;
+  z-index:2;
+}
+section{scroll-margin-top:90px;}
+
+/* ============ 胶片颗粒 ============ */
+.grain{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ 导航 ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  border-bottom:1px solid transparent;
+  transition:background .45s var(--ease), border-color .45s var(--ease), backdrop-filter .45s;
+}
+.nav.scrolled{
+  background:rgba(8,9,11,.78);
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+  border-bottom-color:var(--line);
+}
+.nav-inner{
+  height:74px;
+  display:flex;align-items:center;justify-content:space-between;
+  width:min(1120px, 100% - 48px);margin-inline:auto;
+}
+.logo{
+  display:flex;align-items:center;gap:11px;
+  text-decoration:none;color:var(--text);
+}
+.logo-mark{
+  width:28px;height:28px;flex:none;
+  display:grid;place-items:center;
+  border:1px solid var(--accent);
+  color:var(--accent);
+  font-size:13px;font-weight:600;
+  line-height:1;
+  transition:.4s var(--ease);
+}
+.logo:hover .logo-mark{background:var(--accent);color:#0b0b0d;}
+.logo-text{font-size:15px;font-weight:600;letter-spacing:.14em;}
+.logo-text small{
+  display:block;font-size:9px;font-weight:400;letter-spacing:.3em;
+  color:var(--muted);margin-top:1px;
+}
+.nav-links{display:flex;align-items:center;gap:34px;}
+.nav-links a{
+  position:relative;text-decoration:none;
+  font-size:13.5px;letter-spacing:.12em;color:var(--muted);
+  transition:color .3s;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:-6px;
+  width:100%;height:1px;background:var(--accent);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .4s var(--ease);
+}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{transform:scaleX(1);}
+.nav-cta{
+  font-size:13px;letter-spacing:.1em;
+  text-decoration:none;
+  padding:9px 20px;
+  border:1px solid var(--line-2);
+  transition:.35s var(--ease);
+}
+.nav-cta:hover{border-color:var(--accent);color:var(--accent);}
+.progress{
+  position:absolute;left:0;bottom:-1px;height:1px;width:100%;
+  background:var(--accent);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .1s linear;
+}
+
+/* ============ Hero ============ */
+.hero{
+  position:relative;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;align-items:center;
+  padding:130px 0 90px;
+  overflow:hidden;
+}
+.hero-glow{
+  position:absolute;left:38%;top:42%;
+  width:920px;height:920px;margin:-460px 0 0 -460px;
+  background:radial-gradient(circle, rgba(227,168,87,.13), rgba(227,168,87,.04) 45%, transparent 65%);
+  pointer-events:none;
+  animation:breathe 14s ease-in-out infinite alternate;
+}
+@keyframes breathe{
+  from{transform:scale(.86);opacity:.55;}
+  to{transform:scale(1.12);opacity:1;}
+}
+.hero-grid{
+  position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:
+    linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+  background-size:86px 86px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 40% 40%, #000 0%, transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 70% at 40% 40%, #000 0%, transparent 78%);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11.5px;letter-spacing:.28em;
+  color:var(--muted);text-transform:uppercase;
+  margin-bottom:30px;
+}
+.eyebrow .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 0 rgba(227,168,87,.6);
+  animation:pulse 2.4s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(227,168,87,.55);}
+  70%{box-shadow:0 0 0 12px rgba(227,168,87,0);}
+  100%{box-shadow:0 0 0 0 rgba(227,168,87,0);}
+}
+h1.title{
+  font-size:clamp(3.4rem, 11.5vw, 8.6rem);
+  line-height:.95;
+  letter-spacing:.03em;
+  font-weight:800;
+  background:linear-gradient(178deg,#ffffff 0%,#ffffff 42%,#8f8a82 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+}
+.title-line{display:block;}
+.title-line:last-child{padding-left:.06em;}
+.latin{
+  margin-top:22px;
+  font-size:clamp(.7rem,1.3vw,.82rem);
+  letter-spacing:.62em;
+  color:var(--accent);
+  text-indent:.62em;
+}
+.lead{
+  margin-top:34px;
+  max-width:34em;
+  font-size:clamp(.98rem,1.55vw,1.12rem);
+  color:var(--muted);
+  line-height:2;
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:46px;}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:15px 30px;
+  font-size:13.5px;letter-spacing:.12em;
+  text-decoration:none;
+  border:1px solid var(--line-2);
+  transition:.35s var(--ease);
+}
+.btn-primary{
+  background:var(--accent);border-color:var(--accent);
+  color:#0b0b0d;font-weight:600;
+}
+.btn-primary:hover{
+  background:#f0bb6e;transform:translateY(-3px);
+  box-shadow:0 16px 34px -16px rgba(227,168,87,.85);
+}
+.btn-ghost{color:var(--text);}
+.btn-ghost:hover{
+  border-color:var(--accent);color:var(--accent);transform:translateY(-3px);
+}
+.scroll-hint{
+  position:absolute;left:50%;bottom:34px;transform:translateX(-50%);
+  font-size:10px;letter-spacing:.4em;color:var(--muted);
+  writing-mode:vertical-rl;
+  display:flex;align-items:center;gap:14px;
+  opacity:.85;
+}
+.scroll-hint::after{
+  content:'';width:1px;height:52px;
+  background:linear-gradient(to bottom, var(--accent), transparent);
+  animation:drop 2.6s ease-in-out infinite;
+}
+@keyframes drop{
+  0%,100%{transform:scaleY(.45);transform-origin:top;opacity:.4;}
+  50%{transform:scaleY(1);transform-origin:top;opacity:1;}
+}
+
+/* ============ 通用区块 ============ */
+.section{padding:118px 0;position:relative;}
+.section + .section{border-top:1px solid var(--line);}
+.section-head{margin-bottom:60px;}
+.head-top{
+  display:flex;align-items:center;gap:16px;
+  font-size:11px;letter-spacing:.3em;color:var(--muted);
+  margin-bottom:20px;
+}
+.head-top .idx{color:var(--accent);}
+.head-top .rule{flex:1;height:1px;background:var(--line);max-width:120px;}
+.section h2{
+  font-size:clamp(1.9rem,4vw,2.9rem);
+  letter-spacing:.02em;
+}
+
+/* ============ 关于 ============ */
+.about-grid{
+  display:grid;
+  grid-template-columns:1.05fr 1fr;
+  gap:clamp(36px,6vw,86px);
+  align-items:start;
+}
+.about-big{
+  font-size:clamp(1.25rem,2.3vw,1.78rem);
+  line-height:1.65;
+  font-weight:600;
+  letter-spacing:.01em;
+  color:#f4f2ee;
+}
+.about-big em{
+  font-style:normal;color:var(--accent);
+}
+.about-text p{
+  color:var(--muted);
+  font-size:.96rem;
+  line-height:2.05;
+  margin-bottom:20px;
+}
+.about-text p:last-child{margin-bottom:0;}
+
+/* ============ 作品 ============ */
+.works-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(255px,1fr));
+  gap:22px;
+}
+.work-card{
+  border:1px solid var(--line);
+  background:linear-gradient(170deg,#101216 0%,#0a0b0d 100%);
+  overflow:hidden;
+  transition:.45s var(--ease);
+}
+.work-card:hover{
+  border-color:rgba(227,168,87,.45);
+  transform:translateY(-6px);
+  box-shadow:0 26px 50px -30px rgba(0,0,0,.9);
+}
+.work-visual{
+  position:relative;
+  aspect-ratio:4/3;
+  display:grid;place-items:center;
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(227,168,87,.09), transparent 62%),
+    linear-gradient(160deg,#14161a,#0a0b0d);
+}
+.work-visual::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:34px 34px;
+  opacity:.7;
+}
+.work-visual::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 32%,rgba(227,168,87,.15) 50%,transparent 68%);
+  transform:translateX(-120%);
+  animation:sheen 7s ease-in-out infinite;
+}
+@keyframes sheen{
+  0%,72%{transform:translateX(-120%);}
+  100%{transform:translateX(120%);}
+}
+.work-num{
+  position:relative;z-index:1;
+  font-size:clamp(2.6rem,6vw,3.6rem);
+  font-weight:800;
+  letter-spacing:.06em;
+  color:rgba(255,255,255,.09);
+  transition:.5s var(--ease);
+}
+.work-card:hover .work-num{color:rgba(227,168,87,.32);}
+.work-badge{
+  position:absolute;top:14px;right:14px;z-index:2;
+  font-size:10px;letter-spacing:.22em;
+  padding:5px 10px;
+  color:var(--accent);
+  border:1px solid rgba(227,168,87,.35);
+  background:rgba(227,168,87,.07);
+}
+.work-body{padding:24px 24px 28px;}
+.work-tag{
+  font-size:10.5px;letter-spacing:.3em;color:var(--muted);
+  margin-bottom:10px;
+}
+.work-body h3{
+  font-size:1.06rem;letter-spacing:.04em;margin-bottom:9px;
+}
+.work-body p{
+  font-size:.86rem;color:var(--muted);line-height:1.85;
+}
+.works-note{
+  margin-top:44px;
+  font-size:.85rem;letter-spacing:.16em;color:var(--muted);
+  display:flex;align-items:center;gap:16px;
+}
+.works-note::before{
+  content:'';width:34px;height:1px;background:var(--accent);flex:none;
+}
+
+/* ============ 理念 ============ */
+.values{display:grid;gap:0;}
+.value-item{
+  display:grid;
+  grid-template-columns:88px 1fr;
+  gap:clamp(16px,4vw,50px);
+  padding:38px 0;
+  border-top:1px solid var(--line);
+  transition:.4s var(--ease);
+}
+.value-item:first-child{border-top:none;padding-top:0;}
+.value-item:last-child{padding-bottom:0;}
+.value-item:hover{background:linear-gradient(90deg, rgba(227,168,87,.045), transparent 62%);}
+.value-idx{
+  font-size:12px;letter-spacing:.24em;color:var(--accent);
+  padding-top:.55em;
+}
+.value-body h3{
+  font-size:clamp(1.15rem,2.2vw,1.5rem);
+  letter-spacing:.02em;
+  margin-bottom:12px;
+}
+.value-body p{
+  font-size:.93rem;color:var(--muted);max-width:44em;line-height:2;
+}
+
+/* ============ 联系 ============ */
+.contact{
+  position:relative;
+  text-align:center;
+  padding:132px 0 140px;
+  overflow:hidden;
+}
+.contact-glow{
+  position:absolute;left:50%;top:52%;
+  width:760px;height:760px;margin:-380px 0 0 -380px;
+  background:radial-gradient(circle, rgba(227,168,87,.11), transparent 62%);
+  pointer-events:none;
+}
+.contact h2{
+  font-size:clamp(1.9rem,4.6vw,3.3rem);
+  line-height:1.35;
+  margin-bottom:26px;
+}
+.contact h2 span{color:var(--accent);}
+.contact p{
+  color:var(--muted);
+  max-width:38em;margin:0 auto;
+  font-size:.95rem;line-height:2;
+}
+.mail{
+  display:inline-block;
+  margin-top:42px;
+  font-size:clamp(1.05rem,2.6vw,1.5rem);
+  letter-spacing:.06em;
+  text-decoration:none;
+  color:var(--text);
+  padding-bottom:8px;
+  border-bottom:1px solid var(--line-2);
+  transition:.4s var(--ease);
+}
+.mail:hover{
+  color:var(--accent);
+  border-bottom-color:var(--accent);
+  letter-spacing:.1em;
+}
+.socials{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:12px;
+  margin-top:44px;
+}
+.socials a{
+  font-size:12px;letter-spacing:.18em;
+  text-decoration:none;color:var(--muted);
+  padding:9px 20px;
+  border:1px solid var(--line);
+  transition:.35s var(--ease);
+}
+.socials a:hover{
+  color:var(--accent);border-color:rgba(227,168,87,.45);
+}
+
+/* ============ 页脚 ============ */
+.footer{
+  border-top:1px solid var(--line);
+  padding:40px 0;
+}
+.footer-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:22px;
+}
+.footer p{
+  font-size:12px;letter-spacing:.14em;color:var(--muted);
+}
+.footer .logo-text{font-size:13.5px;}
+
+/* ============ 动效 ============ */
+.reveal{
+  opacity:0;transform:translateY(26px);
+  transition:opacity .9s var(--ease), transform .9s var(--ease);
+}
+.reveal.in{opacity:1;transform:none;}
+.works-grid .reveal:nth-child(2){transition-delay:.09s;}
+.works-grid .reveal:nth-child(3){transition-delay:.18s;}
+
+/* ============ 响应式 ============ */
+@media (max-width:860px){
+  .about-grid{grid-template-columns:1fr;}
+  .nav-links{display:none;}
+}
+@media (max-width:600px){
+  .container{width:min(1120px, 100% - 40px);}
+  .section{padding:82px 0;}
+  .hero{padding:112px 0 96px;}
+  .hero-actions{gap:11px;}
+  .btn{padding:13px 24px;font-size:12.5px;}
+  .value-item{grid-template-columns:1fr;gap:10px;}
+  .value-idx{padding-top:0;}
+  .scroll-hint{display:none;}
+  .work-body{padding:20px 20px 24px;}
+  .contact{padding:96px 0 104px;}
+  .footer-inner{flex-direction:column;align-items:flex-start;}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+  .reveal{opacity:1;transform:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ===== 导航 ===== -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="logo" href="#top">
+      <span class="logo-mark">记</span>
+      <span class="logo-text">记忆工作室<small>MEMORY STUDIO</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#about">关于</a>
+      <a href="#works">项目</a>
+      <a href="#values">理念</a>
+      <a href="#contact">联系</a>
+    </nav>
+    <a class="nav-cta" href="#contact">加入我们</a>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main id="top">
+
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-glow" aria-hidden="true"></div>
+
+    <div class="container">
+      <p class="eyebrow"><span class="dot"></span>独立游戏工作室 · 中国</p>
+      <h1 class="title">
+        <span class="title-line">记忆</span>
+        <span class="title-line">工作室</span>
+      </h1>
+      <p class="latin">MEMORY STUDIO</p>
+      <p class="lead">
+        我们把那些快要被忘记的瞬间，<br>
+        做成一款款可以亲手触碰的游戏。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#works">查看项目</a>
+        <a class="btn btn-ghost" href="#contact">联系我们</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">SCROLL</div>
+  </section>
+
+  <!-- ===== 关于 ===== -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="head-top">
+          <span class="idx">01</span>
+          <span class="rule"></span>
+          <span>ABOUT</span>
+        </div>
+        <h2>关于我们</h2>
+      </div>
+
+      <div class="about-grid">
+        <p class="about-big reveal">
+          记忆工作室是一支<em>很小的团队</em>，小到每个人都要同时是策划、是玩家、也是第一个怀疑自己的人。
+        </p>
+        <div class="about-text reveal">
+          <p>我们做游戏的理由很朴素：有些东西消失得太快了。一段关系、一个夏天、一句没来得及说出口的话——它们不会出现在任何存档里，除非有人替它们造一个。</p>
+          <p>所以我们想做的，是那种玩完之后还会在心里停留很久的游戏。体量不必大，画面不必最亮，但它得让人在某个瞬间停下来，想起一点自己的事。</p>
+          <p>目前我们正在开发第一款作品，它还没有名字。等它准备好的时候，会第一时间出现在这里。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 项目 ===== -->
+  <section class="section" id="works">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="head-top">
+          <span class="idx">02</span>
+          <span class="rule"></span>
+          <span>PROJECTS</span>
+        </div>
+        <h2>项目</h2>
+      </div>
+
+      <div class="works-grid">
+        <article class="work-card reveal">
+          <div class="work-visual">
+            <span class="work-num">01</span>
+            <span class="work-badge">筹备中</span>
+          </div>
+          <div class="work-body">
+            <p class="work-tag">PROJECT 01</p>
+            <h3>首个项目 · 代号未定</h3>
+            <p>正在打磨中的第一款作品。关于失去，也关于记得。</p>
+          </div>
+        </article>
+
+        <article class="work-card reveal">
+          <div class="work-visual">
+            <span class="work-num">02</span>
+            <span class="work-badge">构思中</span>
+          </div>
+          <div class="work-body">
+            <p class="work-tag">PROJECT 02</p>
+            <h3>第二项目 · 纸上阶段</h3>
+            <p>还停留在草稿和便签里，暂时只存在于我们的硬盘中。</p>
+          </div>
+        </article>
+
+        <article class="work-card reveal">
+          <div class="work-visual">
+            <span class="work-num">03</span>
+            <span class="work-badge">未公开</span>
+          </div>
+          <div class="work-body">
+            <p class="work-tag">PROJECT 03</p>
+            <h3>更多想法 · 未公开</h3>
+            <p>有些点子，说出来就不灵了。等它长成再说。</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="works-note reveal">项目持续孵化中，欢迎保持关注</p>
+    </div>
+  </section>
+
+  <!-- ===== 理念 ===== -->
+  <section class="section" id="values">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="head-top">
+          <span class="idx">03</span>
+          <span class="rule"></span>
+          <span>PRINCIPLES</span>
+        </div>
+        <h2>我们相信</h2>
+      </div>
+
+      <div class="values">
+        <div class="value-item reveal">
+          <div class="value-idx">01</div>
+          <div class="value-body">
+            <h3>先有情绪，再有玩法</h3>
+            <p>我们不是先想一个机制，再给它套上故事。更多时候，是一个挥之不去的画面先出现，然后我们想办法让玩家也走进那个画面里。</p>
+          </div>
+        </div>
+
+        <div class="value-item reveal">
+          <div class="value-idx">02</div>
+          <div class="value-body">
+            <h3>小体量，高密度</h3>
+            <p>不追求漫长的时长，追求每一分钟都值得。与其让人玩一百小时然后忘掉，不如让人玩十小时，然后记很多年。</p>
+          </div>
+        </div>
+
+        <div class="value-item reveal">
+          <div class="value-idx">03</div>
+          <div class="value-body">
+            <h3>玩家记住的是人，不是数值</h3>
+            <p>我们花很多时间去想一个角色为什么要这样做。数值可以调，逻辑可以补，但一个说得通的动机，才是故事真正的骨架。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 联系 ===== -->
+  <section class="contact" id="contact">
+    <div class="contact-glow" aria-hidden="true"></div>
+    <div class="container">
+      <div class="reveal">
+        <div class="head-top" style="justify-content:center;">
+          <span class="idx">04</span>
+          <span class="rule"></span>
+          <span>CONTACT</span>
+        </div>
+        <h2>一起做点<br><span>会被记住</span>的东西</h2>
+        <p>
+          无论你是程序、美术、音频还是叙事，只要你也想做一些关于「记忆」的游戏，欢迎来信。<br>
+          商务合作、媒体联络，也请走同一个邮箱。
+        </p>
+        <a class="mail" href="mailto:hello@memorystudio.cn">hello@memorystudio.cn</a>
+        <div class="socials">
+          <a href="#" aria-label="微博">微博</a>
+          <a href="#" aria-label="Bilibili">Bilibili</a>
+          <a href="#" aria-label="小红书">小红书</a>
+          <a href="#" aria-label="Steam">Steam</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <a class="logo" href="#top">
+      <span class="logo-mark">记</span>
+      <span class="logo-text">记忆工作室<small>MEMORY STUDIO</small></span>
+    </a>
+    <p>© <span id="year">2025</span> 记忆工作室 · MEMORY STUDIO　保留所有权利</p>
+  </div>
+</footer>
+
+<script>
+/* 年份 */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* 导航滚动状态 + 进度条 */
+const nav = document.getElementById('nav');
+const progress = document.getElementById('progress');
+let ticking = false;
+
+function onScroll(){
+  const y = window.scrollY;
+  nav.classList.toggle('scrolled', y > 24);
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+  ticking = false;
+}
+window.addEventListener('scroll', () => {
+  if (!ticking){ requestAnimationFrame(onScroll); ticking = true; }
+}, {passive:true});
+onScroll();
+
+/* 滚动渐显 */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting){
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, {threshold: 0.12, rootMargin: '0px 0px -60px 0px'});
+
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
